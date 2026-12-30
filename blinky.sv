@@ -1,4 +1,4 @@
-module top (
+module blinky (
     input  logic       clk,
     input              reset_n,
     output logic [5:0] led       // just a name, no pin numbers here
