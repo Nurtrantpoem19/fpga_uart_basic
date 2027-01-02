@@ -43,3 +43,29 @@
 - TX-9: After the stop bit, TX shall return to idle with `tx = 1`
   and `s_axis_tready = 1`.
 - TX-10: while tx_valid is 0, all data sent to input_data shall be completely ignored.
+
+### Transmit flow
+
+```mermaid
+flowchart TD
+    A["Active-low reset asserted"] --> B["Drive tx = 1; s_axis_tready = 1"]
+    B --> C{"Reset released?"}
+    C -- No --> B
+    C -- Yes --> D["Idle: tx = 1; s_axis_tready = 1"]
+    D --> E{"s_axis_tvalid AND s_axis_tready<br/>on rising clock edge?"}
+    E -- No --> D
+    E -- Yes --> F["Latch byte; calculate even parity;<br/>lower s_axis_tready"]
+    F --> G["Drive start bit: 0"]
+    G --> H["Hold bit for about 234 clocks"]
+    H --> I["Drive selected data bit D[index] (D0 first)"]
+    I --> J["Hold bit for about 234 clocks"]
+    J --> K{"All 8 data bits sent?"}
+    K -- No --> L["Advance to next data bit"]
+    L --> I
+    K -- Yes --> M["Drive even parity bit"]
+    M --> N["Hold bit for about 234 clocks"]
+    N --> O["Drive stop bit: 1"]
+    O --> P["Hold bit for about 234 clocks"]
+    P --> Q["Return to idle; raise s_axis_tready"]
+    Q --> D
+```
