@@ -8,10 +8,11 @@
 ## general interface
 
 - clock: 27 MHz
-- reset bit : resets the transmitter aka sets everything back to 0 and return to idle mode
+- reset bit : resets, active-low from fpga buttons
 - data to transmit [7:0]: the actual data waiting to be sent
-- parity bit [0:0]: a parity bit for evenness
-- ready to receive bit: how the transmitter knows when it's ready to receive data to be sent
+- ready to receive bit: driven by TX to indicate
+    it is ready to receive a byte
+- valid bit: producer has a byte available to send
 - output tx: the output of the transmitter aka sent data
 
 ## Frame format
@@ -34,8 +35,11 @@
 - TX-5: TX shall transmit exactly one frame per accepted byte.
 - TX-6: The frame shall be:
   start bit, D0, D1, D2, D3, D4, D5, D6, D7, parity bit, stop bit.
-- TX-7: Each bit shall last approximately 1/115200 seconds.
+- TX-7: Each bit shall last approximately 1/115200 seconds or 234cc's.
+    once the stop bit is done transmission, ready bit
+    is set back to 1 AKA after 234th cc of stop bit
 - TX-8: Even parity shall make the total number of 1 bits in
   data plus parity even.
 - TX-9: After the stop bit, TX shall return to idle with `tx = 1`
   and `s_axis_tready = 1`.
+- TX-10: while tx_valid is 0, all data sent to input_data shall be completely ignored.
